@@ -22,12 +22,14 @@ import type { WallpaperUserPropertiesOf } from "wallpaper-engine/plugin";
 
 import { myProperties } from "./properties.ts";
 
-const $ = <T extends Element = HTMLElement>(selector: string): T => {
-  const el = document.querySelector(selector);
+const $ = <T extends Element = Element>(selector: string): T => {
+  const el = document.querySelector<T>(selector);
   if (!el) throw new Error(`Element not found: ${selector}`);
-  return el as T;
+  return el;
 };
-const $$ = document.querySelectorAll.bind(document);
+const $$ = <T extends Element = Element>(selector: string): NodeListOf<T> => {
+  return document.querySelectorAll<T>(selector);
+};
 
 const debugEl = {
   art: $<HTMLImageElement>("#debug-art"),
@@ -78,8 +80,6 @@ const debugEl = {
 };
 
 const canvas = $<HTMLCanvasElement>("canvas");
-canvas.height = window.innerHeight;
-canvas.width = window.innerWidth;
 const kawarp = new Kawarp(canvas);
 
 const SCALE_LERP_UP = 0.5;
@@ -193,24 +193,40 @@ type AllPropValues = {
 let props = mapValues({ ...DefaultWEProps, ...myProperties }, (v) =>
   "value" in v ? v.value : undefined,
 ) as AllPropValues;
+// MARK: Property Listener
 window.wallpaperPropertyListener = {
-  applyUserProperties(__props) {
-    const _props = mapValues(__props, (v) =>
-      v && "value" in v ? v.value : undefined,
-    ) as Partial<AllPropValues>;
-    props = { ...props, ..._props };
+  applyUserProperties(_props) {
+    props = {
+      ...props,
+      ...(mapValues(_props, (v) =>
+        v && "value" in v ? v.value : undefined,
+      ) as Partial<AllPropValues>),
+    };
     console.log("props", _props, props);
     if (_props.transitionDuration)
       _useThumbnail = throttle(__useThumbnail, props.transitionDuration * 1000);
     useThumbnail();
 
     if (_props.debug)
-      for (const el of $$<HTMLDivElement>(".debug"))
+      for (const el of $$<HTMLElement>(".debug"))
         el.style.display = props.debug ? "block" : "none";
     debugEl.audio.style.display =
       props.debug && props.audioprocessing ? "block" : "none";
     debugEl.media.style.display =
       props.debug && media.enabled ? "block" : "none";
+
+    if (_props.debugTopPadding)
+      for (const el of $$<HTMLElement>(".topleft, .topright"))
+        el.style.top = `${props.debugTopPadding}px`;
+    if (_props.debugBottomPadding)
+      for (const el of $$<HTMLElement>(".bottomleft, .bottomright"))
+        el.style.bottom = `${props.debugBottomPadding}px`;
+    if (_props.debugLeftPadding)
+      for (const el of $$<HTMLElement>(".topleft, .bottomleft"))
+        el.style.left = `${props.debugLeftPadding}px`;
+    if (_props.debugRightPadding)
+      for (const el of $$<HTMLElement>(".topright, .bottomright"))
+        el.style.right = `${props.debugRightPadding}px`;
 
     kawarp.warpIntensity = props.warpIntensity;
     kawarp.blurPasses = props.blurPasses;
@@ -228,11 +244,13 @@ window.wallpaperPropertyListener = {
   },
 } satisfies WallpaperPropertyListenerOf<typeof myProperties>;
 
-addEventListener("resize", () => {
+function resize() {
   canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
   kawarp.resize();
-});
+}
+addEventListener("resize", resize);
+resize();
 
 interface Thumbnail {
   source: "fallback" | "media";
@@ -328,7 +346,7 @@ function useThumbnail() {
   );
 }
 
-function queueThumbnail(thumbnail: Thumbnail, delay?: number | undefined) {
+function queueThumbnail(thumbnail: Thumbnail, delay?: number) {
   if (queuedThumbnail) {
     clearTimeout(queuedThumbnail);
     queuedThumbnail = undefined;
@@ -369,10 +387,15 @@ function setMediaEnabled(enabled = true) {
   media.duration = 0;
   // debugEl.mediaStatus.innerText = "❌";
 }
+
+// MARK: Media Listeners
 window.wallpaperRegisterMediaStatusListener((event) => {
   console.log("MediaStatus", event);
   setMediaEnabled(event.enabled);
 });
+import musicIcon from "@tabler/icons/outline/music.svg?raw";
+import imageIcon from "@tabler/icons/outline/photo.svg?raw";
+import videoIcon from "@tabler/icons/outline/video.svg?raw";
 window.wallpaperRegisterMediaPropertiesListener((event) => {
   console.log("MediaProperties", event);
   setMediaEnabled();
@@ -381,14 +404,13 @@ window.wallpaperRegisterMediaPropertiesListener((event) => {
 
   // DEBUG
   {
-    const contentTypeEmojiMap = {
-      music: "🎵",
-      video: "📹",
-      image: "🖼️",
+    const iconMap = {
+      music: musicIcon,
+      video: videoIcon,
+      image: imageIcon,
       _: "",
     };
-    debugEl.mediaType.innerText =
-      contentTypeEmojiMap[media.properties?.contentType || "_"];
+    debugEl.mediaType.innerHTML = iconMap[media.properties?.contentType || "_"];
     if (media.properties) {
       debugEl.mediaProps.style.display = "block";
       debugEl.mediaTitle.innerText = media.properties.title || "-";
@@ -423,6 +445,10 @@ window.wallpaperRegisterMediaThumbnailListener((event) => {
     } else debugEl.mediaArtwork.style.display = "none";
   }
 });
+
+import playerPauseIcon from "@tabler/icons/outline/player-pause.svg?raw";
+import playerPlayIcon from "@tabler/icons/outline/player-play.svg?raw";
+import playerStopIcon from "@tabler/icons/outline/player-stop.svg?raw";
 window.wallpaperRegisterMediaPlaybackListener((event) => {
   console.log("MediaPlayback", event);
   setMediaEnabled();
@@ -431,13 +457,13 @@ window.wallpaperRegisterMediaPlaybackListener((event) => {
 
   // DEBUG
   {
-    const emojiMap = {
-      playing: "▶️",
-      paused: "⏸️",
-      stopped: "⏹️",
+    const iconMap = {
+      playing: playerPlayIcon,
+      paused: playerPauseIcon,
+      stopped: playerStopIcon,
     };
-    debugEl.mediaStatus.innerText =
-      emojiMap[getMediaPlaybackStatus(media.playback)];
+    debugEl.mediaStatus.innerHTML =
+      iconMap[getMediaPlaybackStatus(media.playback)];
   }
 });
 window.wallpaperRegisterMediaTimelineListener((event) => {

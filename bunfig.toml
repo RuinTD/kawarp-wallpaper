@@ -2,3 +2,6 @@
 sortImports = true
 sortPackageJson = true
 jsdoc = true
+
+[lint]
+typeAware = true

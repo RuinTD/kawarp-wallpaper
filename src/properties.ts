@@ -7,6 +7,7 @@ import {
   sliderProperty,
 } from "wallpaper-engine/plugin";
 
+const isDebug = "debug.value";
 const isCustomGradient = "fallback.value == 'gradient'";
 const isUseAlbumArt = "useAlbumArt.value != 'never'";
 
@@ -15,9 +16,40 @@ const flag = (name: string) => ({ label: name, value: `flags/${name}.png` });
 export const myProperties = {
   debug: boolProperty({
     text: "DEBUG",
-    // @ts-ignore
     icon: "fa-bug",
     value: false,
+  }),
+  debugTopPadding: sliderProperty({
+    text: "Top Padding",
+    icon: "fa-bug",
+    value: 0,
+    min: 0,
+    max: 100,
+    condition: isDebug,
+  }),
+  debugBottomPadding: sliderProperty({
+    text: "Bottom Padding",
+    icon: "fa-bug",
+    value: 48,
+    min: 0,
+    max: 100,
+    condition: isDebug,
+  }),
+  debugLeftPadding: sliderProperty({
+    text: "Left Padding",
+    icon: "fa-bug",
+    value: 0,
+    min: 0,
+    max: 100,
+    condition: isDebug,
+  }),
+  debugRightPadding: sliderProperty({
+    text: "Right Padding",
+    icon: "fa-bug",
+    value: 0,
+    min: 0,
+    max: 100,
+    condition: isDebug,
   }),
 
   //#region Art Settings

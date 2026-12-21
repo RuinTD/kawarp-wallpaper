@@ -7,15 +7,11 @@
     <canvas id="canvas"></canvas>
 
     <div class="debug topright">
-      <p><img id="debug-art" /></p>
+      <p><img id="debug-art" alt="Current artwork" /></p>
       <p id="debug-art-info"></p>
     </div>
 
-    <div
-      id="debug-media"
-      class="debug topleft"
-      style="display: none; text-align: center"
-    >
+    <div id="debug-media" class="debug topleft" style="text-align: center">
       <div class="container">
         <span id="debug-media-status" class="left"></span>
         <span id="debug-media-prog-text" class="center"></span>
@@ -40,7 +36,7 @@
 
       <div id="debug-media-artwork" style="display: none; margin-top: 0.5em">
         <!-- <hr /> -->
-        <p><img id="debug-media-art" /></p>
+        <p><img id="debug-media-art" alt="Media thumbnail" /></p>
         <p>
           <input id="debug-media-primary" type="color" disabled />
           <input id="debug-media-secondary" type="color" disabled />
@@ -53,7 +49,7 @@
       </div>
     </div>
 
-    <div id="debug-audio" class="debug bottomright" style="display: none">
+    <div id="debug-audio" class="debug bottomright">
       <p>averageVolume <meter id="debug-averageVolume"></meter></p>
       <p>rmsVolume <meter id="debug-rmsVolume"></meter></p>
       <p>peakVolume <meter id="debug-peakVolume"></meter></p>
