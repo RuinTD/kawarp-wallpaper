@@ -5,8 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "bun check -b && vite build",
+    "build": "bun check && vite build",
     "preview": "vite preview",
+    "check": "bun check -b",
     "fmt": "bun fmt",
     "lint": "bun lint"
   },
@@ -17,11 +18,12 @@
     "wallpaper-engine": "^2.0.1"
   },
   "devDependencies": {
+    "@jimp/core": "^2.3.1",
+    "@jimp/wasm-png": "^2.3.1",
+    "@jimp/wasm-svg": "^2.3.1",
     "@tsconfig/bun": "^1.0.12",
     "@tsconfig/vite-react": "^8.1.2",
     "@types/bun": "^1.5.0",
-    "prettier": "3.10.3",
-    "sharp": "^0.35.6",
     "typescript": "~7.1.2",
     "vite": "^8.4.5"
   }

@@ -3,5 +3,8 @@
     "@tsconfig/bun/tsconfig.json",
     "@tsconfig/vite-react/tsconfig.json"
   ],
-  "include": ["src"]
+  "include": ["src", "vite.config.ts"],
+  "compilerOptions": {
+    "types": ["bun", "vite/client"]
+  }
 }

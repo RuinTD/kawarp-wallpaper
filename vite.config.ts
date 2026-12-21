@@ -1,11 +1,22 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 
-import sharp from "sharp";
+import { createJimp } from "@jimp/core";
+import png from "@jimp/wasm-png";
+import svg from "@jimp/wasm-svg";
 import { defineConfig } from "vite";
 import { wallpaperEnginePlugin } from "wallpaper-engine/plugin";
 
 import { myProperties } from "./src/properties.ts";
+
+export const Jimp = createJimp({
+  formats: [png, svg],
+});
+
+async function convertSvgToPng(svgPath: string): Promise<Buffer> {
+  const img = await Jimp.read(svgPath);
+  return await img.getBuffer("image/png");
+}
 
 export default defineConfig({
   base: "",
@@ -22,21 +33,23 @@ export default defineConfig({
     {
       name: "pride-svgs-to-png",
       configureServer(server) {
-        server.middlewares.use(async (req, res, next) => {
-          if (req.url?.startsWith("/flags/") && req.url.endsWith(".png")) {
-            const svgName =
-              decodeURIComponent(path.basename(req.url, ".png")) + ".svg";
-            const svgPath = path.join(process.cwd(), "src", "flags", svgName);
+        server.middlewares.use((req, res, next) => {
+          void (async () => {
+            if (req.url?.startsWith("/flags/") && req.url.endsWith(".png")) {
+              const svgName =
+                decodeURIComponent(path.basename(req.url, ".png")) + ".svg";
+              const svgPath = path.join(process.cwd(), "src", "flags", svgName);
 
-            try {
-              const pngBuffer = await sharp(svgPath).png().toBuffer();
-              res.setHeader("Content-Type", "image/png");
-              return res.end(pngBuffer);
-            } catch {
-              // File not found or failed to process; pass to next middleware
+              try {
+                const buffer = await convertSvgToPng(svgPath);
+                res.setHeader("Content-Type", "image/png");
+                return res.end(buffer);
+              } catch {
+                //
+              }
             }
-          }
-          next();
+            next();
+          })();
         });
       },
       async buildStart() {
@@ -51,14 +64,13 @@ export default defineConfig({
           for (const entry of entries) {
             if (!entry.isFile() || !entry.name.endsWith(".svg")) continue;
 
-            const pngFileName = entry.name.replace(/\.svg$/, ".png");
-            const inputPath = path.join(inDir, entry.name);
+            const pngName = entry.name.replace(/\.svg$/, ".png");
+            const svgPath = path.join(inDir, entry.name);
 
-            const pngBuffer = await sharp(inputPath).png().toBuffer();
-
+            const pngBuffer = await convertSvgToPng(svgPath);
             this.emitFile({
               type: "asset",
-              fileName: `flags/${pngFileName}`,
+              fileName: `flags/${pngName}`,
               source: pngBuffer,
             });
           }

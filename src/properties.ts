@@ -71,7 +71,6 @@ export const myProperties = {
   }),
   pridePreset: comboProperty({
     text: "Pride Flag",
-    // @ts-ignore
     icon: "fa-flag",
     condition: "fallback.value == 'pride'",
     value: "flags/LGBTQ.png",
@@ -200,21 +199,18 @@ export const myProperties = {
   }),
   detectMusic: boolProperty({
     text: "Detect Music",
-    // @ts-ignore
     icon: "fa-music",
     value: true,
     condition: isUseAlbumArt,
   }),
   detectVideo: boolProperty({
     text: "Detect Videos",
-    // @ts-ignore
     icon: "fa-video",
     value: true,
     condition: isUseAlbumArt,
   }),
   detectImage: boolProperty({
     text: "Detect Images",
-    // @ts-ignore
     icon: "fa-image",
     value: false,
     condition: isUseAlbumArt,

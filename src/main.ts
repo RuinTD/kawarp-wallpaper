@@ -283,8 +283,7 @@ function getThumbnail(): Thumbnail {
   else if (props.fallback == "gradient") {
     const colors = [];
     for (let i = 1; i <= props.gradientSteps; i++) {
-      // @ts-ignore will be a string
-      const color: string = props[`gradientColor${i}`];
+      const color = props[`gradientColor${i}` as keyof AllPropValues] as string;
       // console.log(color, wallpaperColorToHex(color));
       colors.push(wallpaperColorToHex(color));
     }
