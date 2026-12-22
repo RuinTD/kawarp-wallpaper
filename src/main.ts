@@ -1,7 +1,7 @@
 import "wallpaper-engine";
 import "./style.css";
 import { Kawarp } from "@kawarp/core";
-import { clamp, isEqual, throttle } from "es-toolkit";
+import { clamp, inverseLerp, isEqual, throttle } from "es-toolkit";
 import { mapValues } from "es-toolkit/object";
 import type {
   DefaultWEPropertyDefinitions,
@@ -82,6 +82,9 @@ const debugEl = {
 const canvas = $<HTMLCanvasElement>("canvas");
 const kawarp = new Kawarp(canvas);
 
+const isScreensaver = window.wallpaperGetUtilities().isScreensaver();
+let idleTime = 0; // Screensaver fading timer
+
 const SCALE_LERP_UP = 0.5;
 const SCALE_LERP_DOWN = 0.12;
 const SCALE_THRESHOLD = 0.001;
@@ -140,10 +143,22 @@ const loop = createFpsLimiter((_dt) => {
   //   { kawarpAnimationSpeed: kawarp.animationSpeed, kawarpScale: kawarp.scale },
   // );
 
-  const doAnimate =
-    getMediaPlaybackStatus(media.playback) == "playing" ||
-    currentThumbnail.source != "media";
+  const isPlaying = getMediaPlaybackStatus(media.playback) == "playing";
+  const doAnimate = isPlaying || currentThumbnail.source != "media";
+
   if (doAnimate) time += _dt * kawarp.animationSpeed;
+  if (isPlaying) idleTime = 0;
+  else idleTime += _dt;
+
+  if (isScreensaver && props.ssFadeToBlack) {
+    const fadeStart = props.ssFadeStart * 60;
+    const fadeEnd = fadeStart + props.ssFadeDuration;
+    const progress = clamp(inverseLerp(fadeStart, fadeEnd, idleTime), 0, 1);
+    const opacity = 1 - progress * props.ssFadeDarkness;
+
+    canvas.style.opacity = `${opacity}`;
+  } else canvas.style.opacity = "1";
+
   kawarp.renderFrame(time);
 });
 
@@ -207,9 +222,7 @@ window.wallpaperPropertyListener = {
       _useThumbnail = throttle(__useThumbnail, props.transitionDuration * 1000);
     useThumbnail();
 
-    if (_props.debug)
-      for (const el of $$<HTMLElement>(".debug"))
-        el.style.display = props.debug ? "block" : "none";
+    if (_props.debug) document.body.classList.toggle("showDebug", props.debug);
     debugEl.audio.style.display =
       props.debug && props.audioprocessing ? "block" : "none";
     debugEl.media.style.display =

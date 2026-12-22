@@ -10,6 +10,7 @@ import {
 const isDebug = "debug.value";
 const isCustomGradient = "fallback.value == 'gradient'";
 const isUseAlbumArt = "useAlbumArt.value != 'never'";
+const isSSFadeToBlack = "ssFadeToBlack.value == true";
 
 const flag = (name: string) => ({ label: name, value: `flags/${name}.png` });
 
@@ -311,4 +312,36 @@ export const myProperties = {
     precision: 1,
   }),
   //#endregion Audio Settings
+
+  //#region Screensaver Settings
+  screensaverGroup: groupProperty({ text: "Screensaver Settings" }),
+  ssFadeToBlack: boolProperty({
+    text: "Fade to Dark on Idle",
+    value: true,
+  }),
+  ssFadeStart: sliderProperty({
+    text: "Start Fading (Minutes)",
+    value: 3,
+    min: 0,
+    max: 10,
+    fraction: true,
+    precision: 1,
+    condition: isSSFadeToBlack,
+  }),
+  ssFadeDuration: sliderProperty({
+    text: "Fade Duration (Seconds)",
+    value: 60,
+    min: 0,
+    max: 180,
+    condition: isSSFadeToBlack,
+  }),
+  ssFadeDarkness: sliderProperty({
+    text: "Fade Darkness",
+    value: 0.75,
+    min: 0,
+    max: 1,
+    fraction: true,
+    precision: 2,
+    condition: isSSFadeToBlack,
+  }),
 };

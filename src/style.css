@@ -1,6 +1,7 @@
 body {
   margin: 0;
   padding: 0;
+  background-color: black;
 }
 
 html,
@@ -24,6 +25,10 @@ body {
   border-radius: 0.5em;
   z-index: 10;
   backdrop-filter: blur(8px);
+}
+
+.showDebug .debug {
+  display: block;
 }
 
 .debug img {
