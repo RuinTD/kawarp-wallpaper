@@ -83,7 +83,6 @@ const canvas = $<HTMLCanvasElement>("canvas");
 const kawarp = new Kawarp(canvas);
 
 const isScreensaver = window.wallpaperGetUtilities().isScreensaver();
-let idleTime = 0; // Screensaver fading timer
 
 const SCALE_LERP_UP = 0.5;
 const SCALE_LERP_DOWN = 0.12;
@@ -96,7 +95,8 @@ const SPEED_THRESHOLD = 0.001;
 let currentScale = 1;
 let currentSpeed = 1;
 
-let time = 0;
+let runTime = 0;
+let kawarpTime = 0;
 const loop = createFpsLimiter((_dt) => {
   const speedBoost = props.audioSpeedMult;
   const scaleBoost = props.audioScaleBoost;
@@ -143,23 +143,23 @@ const loop = createFpsLimiter((_dt) => {
   //   { kawarpAnimationSpeed: kawarp.animationSpeed, kawarpScale: kawarp.scale },
   // );
 
-  const isPlaying = getMediaPlaybackStatus(media.playback) == "playing";
-  const doAnimate = isPlaying || currentThumbnail.source != "media";
+  const doAnimate =
+    getMediaPlaybackStatus(media.playback) == "playing" ||
+    currentThumbnail.source != "media";
 
-  if (doAnimate) time += _dt * kawarp.animationSpeed;
-  if (isPlaying) idleTime = 0;
-  else idleTime += _dt;
+  runTime += _dt;
+  if (doAnimate) kawarpTime += _dt * kawarp.animationSpeed;
 
   if (isScreensaver && props.ssFadeToBlack) {
     const fadeStart = props.ssFadeStart * 60;
     const fadeEnd = fadeStart + props.ssFadeDuration;
-    const progress = clamp(inverseLerp(fadeStart, fadeEnd, idleTime), 0, 1);
+    const progress = clamp(inverseLerp(fadeStart, fadeEnd, runTime), 0, 1);
     const opacity = 1 - progress * props.ssFadeDarkness;
 
     canvas.style.opacity = `${opacity}`;
   } else canvas.style.opacity = "1";
 
-  kawarp.renderFrame(time);
+  kawarp.renderFrame(kawarpTime);
 });
 
 function secsToTime(secs: number): string {

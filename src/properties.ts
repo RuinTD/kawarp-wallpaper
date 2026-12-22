@@ -316,7 +316,7 @@ export const myProperties = {
   //#region Screensaver Settings
   screensaverGroup: groupProperty({ text: "Screensaver Settings" }),
   ssFadeToBlack: boolProperty({
-    text: "Fade to Dark on Idle",
+    text: "Fade to Dark",
     value: true,
   }),
   ssFadeStart: sliderProperty({
@@ -337,7 +337,7 @@ export const myProperties = {
   }),
   ssFadeDarkness: sliderProperty({
     text: "Fade Darkness",
-    value: 0.75,
+    value: 0.8,
     min: 0,
     max: 1,
     fraction: true,
